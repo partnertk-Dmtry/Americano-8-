@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+    <title>Американо 8</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1a5276">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a5276;
+            margin: 0;
+            padding: 8px;
+            min-height: 100vh;
+            min-height: 100dvh;
+            color: #ecf0f1;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            padding-bottom: 20px;
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 4px;
+        }
+        .header h1 {
+            font-size: 1.8rem;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            letter-spacing: 1px;
+            color: #ecf0f1;
+        }
+        .header .badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: #f1c40f;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1a5276;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            flex-shrink: 0;
+        }
+        .sub {
+            text-align: center;
+            opacity: 0.5;
+            margin-bottom: 10px;
+            font-size: 0.7rem;
+            letter-spacing: 0.5px;
+        }
+        .tabs {
+            display: flex;
+            gap: 3px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .tab-btn {
+            background: rgba(255,255,255,0.08);
+            border: none;
+            padding: 6px 14px;
+            border-radius: 4px;
+            color: #ecf0f1;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            flex: 1;
+            min-width: 60px;
+            max-width: 100px;
+            text-align: center;
+        }
+        .tab-btn.active {
+            background: #f1c40f;
+            color: #1a5276;
+        }
+        .tab-btn:hover {
+            background: rgba(255,255,255,0.15);
+        }
+        .tab-btn.active:hover {
+            background: #f1c40f;
+        }
+        .panel {
+            display: none;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            padding: 10px;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        .panel.active {
+            display: block;
+            animation: fade 0.25s ease;
+        }
+        @keyframes fade {
+            from { opacity: 0; transform: translateY(6px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        /* Игроки */
+        .players-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin: 8px auto;
+            max-width: 100%;
+        }
+        .player-card {
+            background: rgba(0,0,0,0.3);
+            border-radius: 4px;
+            padding: 4px 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .player-card span {
+            font-weight: bold;
+            min-width: 24px;
+            color: #f1c40f;
+            font-size: 0.8rem;
+        }
+        .player-card input {
+            background: #fff;
+            border: none;
+            padding: 5px 8px;
+            border-radius: 4px;
+            width: 100%;
+            font-size: 0.85rem;
+            color: #1a5276;
+            font-weight: 500;
+        }
+        .player-card input:focus {
+            outline: 2px solid #f1c40f;
+        }
+        .player-card input::placeholder {
+            color: #95a5a6;
+            font-weight: 400;
+        }
+
+        /* Навигация по раундам */
+        .round-nav {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+            justify-content: center;
+        }
+        .round-nav-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 4px;
+            border: 1px solid rgba(255,255,255,0.12);
+            background: rgba(255,255,255,0.05);
+            color: #ecf0f1;
+            font-weight: 600;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .round-nav-btn:hover {
+            background: rgba(255,255,255,0.12);
+        }
+        .round-nav-btn.active {
+            border-color: #f1c40f;
+            background: #f1c40f;
+            color: #1a5276;
+        }
+        .round-nav-btn.completed {
+            border-color: #2ecc71;
+            color: #2ecc71;
+        }
+        .round-nav-btn.completed:hover {
+            background: rgba(46, 204, 113, 0.12);
+        }
+
+        /* Раунд */
+        .round-block {
+            background: rgba(0,0,0,0.2);
+            border-radius: 6px;
+            padding: 8px 10px;
+            border-left: 3px solid #f1c40f;
+        }
+        .round-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+            color: #f1c40f;
+            text-align: center;
+        }
+        .courts-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .court-card {
+            background: rgba(255,255,255,0.04);
+            border-radius: 6px;
+            padding: 6px 8px;
+        }
+        .court-label {
+            font-size: 0.6rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            opacity: 0.5;
+            margin-bottom: 4px;
+            color: #ecf0f1;
+        }
+
+        /* Матч */
+        .match-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+        .match-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 2px 0;
+        }
+        .match-teams {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 100%;
+            gap: 6px;
+        }
+        .team-players {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            flex-wrap: wrap;
+            flex: 1 1 0;
+            min-width: 0;
+        }
+        .team-players:first-child {
+            justify-content: flex-end;
+        }
+        .team-players:last-child {
+            justify-content: flex-start;
+        }
+        .team-players .player-tag {
+            background: rgba(255,255,255,0.08);
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            font-weight: 500;
+        }
+        .team-players .dash {
+            color: #ecf0f1;
+            font-weight: 300;
+            font-size: 0.7rem;
+            padding: 0 1px;
+        }
+        .vs-small {
+            color: #f1c40f;
+            font-weight: 700;
+            font-size: 0.6rem;
+            padding: 0 4px;
+            opacity: 0.6;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            flex-shrink: 0;
+            text-align: center;
+            min-width: 24px;
+        }
+
+        .match-score-row {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            margin-top: 2px;
+        }
+        .score-input-group {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .score-input-group input {
+            width: 32px;
+            padding: 2px 1px;
+            text-align: center;
+            border-radius: 3px;
+            border: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            -moz-appearance: textfield;
+            appearance: textfield;
+            background: rgba(255,255,255,0.85);
+            color: #1a5276;
+            transition: color 0.2s;
+        }
+        .score-input-group input::-webkit-outer-spin-button,
+        .score-input-group input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .score-input-group input:focus {
+            outline: 2px solid #f1c40f;
+        }
+        .score-input-group input.win {
+            color: #2ecc71 !important;
+        }
+        .score-colon {
+            font-weight: 700;
+            color: #ecf0f1;
+            font-size: 0.85rem;
+        }
+
+        .btn {
+            border: none;
+            padding: 5px 12px;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.75rem;
+        }
+        .btn:active {
+            transform: scale(0.97);
+        }
+        .btn-reset {
+            background: #e74c3c;
+            color: #fff;
+        }
+        .btn-success {
+            background: #2ecc71;
+            color: #fff;
+        }
+        .btn-info {
+            background: #3498db;
+            color: #fff;
+        }
+        .btn-danger {
+            background: #e74c3c;
+            color: #fff;
+        }
+        .flex-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin: 6px 0;
+            justify-content: center;
+        }
+
+        /* ===== РЕЗУЛЬТАТЫ - УМЕНЬШЕННОЕ РАССТОЯНИЕ ===== */
+        .results-table-wrap {
+            overflow-x: auto;
+            margin: 4px 0;
+            -webkit-overflow-scrolling: touch;
+        }
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.75rem;
+            min-width: 240px;
+        }
+        .results-table th {
+            background: rgba(241, 196, 15, 0.15);
+            padding: 3px 1px !important;
+            text-align: center;
+            border-bottom: 2px solid #f1c40f;
+            color: #f1c40f;
+            font-weight: 700;
+            font-size: 0.6rem;
+        }
+        .results-table td {
+            padding: 3px 1px !important;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+            font-size: 0.65rem;
+        }
+        .results-table tr:hover td {
+            background: rgba(255,255,255,0.03);
+        }
+        .results-table .gold {
+            color: #f1c40f;
+            font-weight: 700;
+        }
+        .results-table .silver {
+            color: #bdc3c7;
+            font-weight: 700;
+        }
+        .results-table .bronze {
+            color: #e67e22;
+            font-weight: 700;
+        }
+        .results-table .win {
+            color: #2ecc71;
+            font-weight: 600;
+        }
+        .results-table .lose {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+        .results-table .positive {
+            color: #2ecc71;
+            font-weight: 600;
+        }
+        .results-table .negative {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+        
+        /* КОЛОНКИ - ПРИНУДИТЕЛЬНЫЕ СТИЛИ */
+        .col-place {
+            width: 20px !important;
+            min-width: 20px !important;
+            max-width: 20px !important;
+            padding: 2px 0 !important;
+        }
+        .col-name {
+            width: auto !important;
+            min-width: 30px !important;
+            text-align: left !important;
+            padding: 2px 2px 2px 4px !important;
+            font-size: 0.65rem !important;
+        }
+        .col-wnl {
+            width: 34px !important;
+            min-width: 34px !important;
+            padding: 2px 0 !important;
+        }
+        .col-goals {
+            width: 34px !important;
+            min-width: 34px !important;
+            padding: 2px 0 !important;
+        }
+        .col-diff {
+            width: 24px !important;
+            min-width: 24px !important;
+            padding: 2px 0 !important;
+        }
+
+        /* Сыгранные пары */
+        .partners-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3px 8px;
+            font-size: 0.65rem;
+            margin-top: 4px;
+        }
+        .partners-grid .pair-item {
+            padding: 2px 4px;
+            border-radius: 3px;
+            background: rgba(0,0,0,0.15);
+            word-break: break-word;
+            font-size: 0.6rem;
+            line-height: 1.3;
+        }
+        .partners-grid .pair-item.ok {
+            color: #2ecc71;
+        }
+        .partners-grid .pair-item.error {
+            color: #e74c3c;
+            background: rgba(231, 76, 60, 0.15);
+        }
+
+        .hidden {
+            display: none;
+        }
+        .tournament-date {
+            text-align: center;
+            font-size: 0.7rem;
+            opacity: 0.4;
+            margin-bottom: 4px;
+        }
+
+        .export-mode .btn,
+        .export-mode .flex-row,
+        .export-mode #showPartnersBtn,
+        .export-mode #exportJpegBtn,
+        .export-mode #newTournamentBtn {
+            display: none !important;
+        }
+        .export-mode #partnersContainer {
+            display: none !important;
+        }
+
+        @media (max-width: 380px) {
+            .header h1 { font-size: 1.4rem; }
+            .header .badge { width: 32px; height: 32px; font-size: 1.2rem; }
+            .tab-btn { font-size: 0.7rem; padding: 4px 10px; min-width: 50px; }
+            .team-players .player-tag { font-size: 0.7rem; padding: 1px 3px; }
+            .score-input-group input { width: 28px; font-size: 0.75rem; }
+            .round-nav-btn { width: 26px; height: 26px; font-size: 0.65rem; }
+            .partners-grid { grid-template-columns: 1fr; }
+            .results-table { font-size: 0.55rem; min-width: 200px; }
+            .col-place { width: 16px !important; min-width: 16px !important; max-width: 16px !important; }
+            .col-name { min-width: 24px !important; font-size: 0.55rem !important; }
+            .col-wnl { width: 28px !important; min-width: 28px !important; }
+            .col-goals { width: 28px !important; min-width: 28px !important; }
+            .col-diff { width: 20px !important; min-width: 20px !important; }
+        }
+
+        @media (min-width: 500px) {
+            .container { max-width: 480px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>Американо</h1>
+        <span class="badge">8</span>
+    </div>
+    <div class="sub">8 игроков · 7 раундов · 2 корта</div>
+
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="players">Игроки</button>
+        <button class="tab-btn" data-tab="matches">Расписание</button>
+        <button class="tab-btn" data-tab="stats">Результаты</button>
+    </div>
+
+    <div id="playersPanel" class="panel active">
+        <div id="playersList" class="players-list"></div>
+    </div>
+
+    <div id="matchesPanel" class="panel">
+        <div id="roundNav" class="round-nav"></div>
+        <div id="roundsContainer"></div>
+    </div>
+
+    <div id="statsPanel" class="panel">
+        <div class="tournament-date" id="tournamentDate"></div>
+        <div class="results-table-wrap">
+            <table class="results-table" id="resultsTable">
+                <thead>
+                    <tr>
+                        <th class="col-place">М</th>
+                        <th class="col-name">Игрок</th>
+                        <th class="col-wnl">В-Н-П</th>
+                        <th class="col-goals">З-П</th>
+                        <th class="col-diff">Р</th>
+                    </tr>
+                </thead>
+                <tbody id="resultsBody"></tbody>
+            </table>
+        </div>
+        <div class="flex-row" id="statsButtons">
+            <button id="showPartnersBtn" class="btn btn-info">Показать пары</button>
+            <button id="exportJpegBtn" class="btn btn-success">Экспорт JPEG</button>
+            <button id="newTournamentBtn" class="btn btn-danger">Начать новый турнир</button>
+        </div>
+        <div id="partnersContainer" class="hidden" style="margin-top:8px;">
+            <h4 style="color:#f1c40f;font-weight:600;font-size:0.8rem;margin-bottom:4px;">Сыгранные пары</h4>
+            <div id="partnersInfo" class="partners-grid"></div>
+        </div>
+    </div>
+</div>
+
+<script src="app.js?v=2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</body>
+</html>
